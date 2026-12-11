@@ -18,6 +18,7 @@ import { Readable } from "stream";
 import Anthropic from "@anthropic-ai/sdk";
 import { extractText, chunkText } from "../mcp/server.js";
 import { readFileSync } from "fs";
+import rateLimit from "express-rate-limit";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -109,8 +110,8 @@ const upload = multer({
 const app = express();
 app.use(express.json());
 
-// Serve static files
-app.use(express.static(join(__dirname, "..")));
+// Serve static files from public directory only
+app.use(express.static(join(__dirname, "..", "public")));
 
 const PORT = process.env.PORT || 3000;
 
@@ -128,12 +129,22 @@ async function streamToBuffer(stream) {
 // --- Helper: simple auth middleware ---
 
 function adminAuth(req, res, next) {
-  const password = req.headers["x-admin-password"] || req.query.password;
+  const password = req.headers["x-admin-password"];
   if (!password || password !== process.env.ADMIN_PASSWORD) {
     return res.status(401).json({ error: "Unauthorized" });
   }
   next();
 }
+
+// --- Rate limiting for admin routes ---
+
+const adminRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 requests per window
+  message: { error: "Too many requests, please try again later" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // --- Anthropic Client ---
 
@@ -180,13 +191,13 @@ app.get("/health", async (_req, res) => {
 // ============================================================
 
 // List uploaded documents
-app.get("/api/documents", adminAuth, (_req, res) => {
+app.get("/api/documents", adminRateLimit, adminAuth, (_req, res) => {
   const docs = db.prepare("SELECT * FROM documents ORDER BY uploaded_at DESC").all();
   res.json(docs);
 });
 
 // Upload a document to R2 and record in DB
-app.post("/api/documents/upload", adminAuth, upload.single("file"), async (req, res) => {
+app.post("/api/documents/upload", adminRateLimit, adminAuth, upload.single("file"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No file provided" });
   }
@@ -218,7 +229,7 @@ app.post("/api/documents/upload", adminAuth, upload.single("file"), async (req, 
 });
 
 // List files in R2 bucket (raw)
-app.get("/api/documents/r2-list", adminAuth, async (_req, res) => {
+app.get("/api/documents/r2-list", adminRateLimit, adminAuth, async (_req, res) => {
   try {
     const response = await R2.send(new ListObjectsV2Command({ Bucket: BUCKET }));
     const files = (response.Contents || []).map((obj) => ({
@@ -233,7 +244,7 @@ app.get("/api/documents/r2-list", adminAuth, async (_req, res) => {
 });
 
 // Generate questions from a document (admin only)
-app.post("/api/documents/:id/generate", adminAuth, async (req, res) => {
+app.post("/api/documents/:id/generate", adminRateLimit, adminAuth, async (req, res) => {
   const doc = db.prepare("SELECT * FROM documents WHERE id = ?").get(req.params.id);
   if (!doc) {
     return res.status(404).json({ error: "Document not found" });
@@ -411,15 +422,15 @@ app.get("/api/quiz/question", (req, res) => {
   res.json(question);
 });
 
-// Get a single question by ID
-app.get("/api/questions/:id", (req, res) => {
+// Get a single question by ID (admin only)
+app.get("/api/questions/:id", adminRateLimit, adminAuth, (req, res) => {
   const question = db.prepare("SELECT * FROM questions WHERE id = ?").get(req.params.id);
   if (!question) return res.status(404).json({ error: "Question not found" });
   res.json(question);
 });
 
 // Create a new question (pending_review) — admin only
-app.post("/api/questions", adminAuth, (req, res) => {
+app.post("/api/questions", adminRateLimit, adminAuth, (req, res) => {
   const {
     category,
     question_text,
@@ -467,7 +478,7 @@ app.post("/api/questions", adminAuth, (req, res) => {
 });
 
 // Bulk create questions — admin only
-app.post("/api/questions/bulk", adminAuth, (req, res) => {
+app.post("/api/questions/bulk", adminRateLimit, adminAuth, (req, res) => {
   const { questions } = req.body;
   if (!Array.isArray(questions) || questions.length === 0) {
     return res.status(400).json({ error: "Provide an array of questions" });
@@ -510,7 +521,7 @@ app.post("/api/questions/bulk", adminAuth, (req, res) => {
 });
 
 // Review a question (admin only) — approve, reject, or edit
-app.patch("/api/questions/:id/review", adminAuth, (req, res) => {
+app.patch("/api/questions/:id/review", adminRateLimit, adminAuth, (req, res) => {
   const { action, rejection_reason, edits } = req.body;
   const validActions = ["approve", "reject", "edit"];
 
@@ -607,7 +618,7 @@ app.post("/api/quiz/answer", (req, res) => {
 // Stats (admin)
 // ============================================================
 
-app.get("/api/stats", adminAuth, (_req, res) => {
+app.get("/api/stats", adminRateLimit, adminAuth, (_req, res) => {
   const total = db.prepare("SELECT COUNT(*) as count FROM questions").get().count;
   const pending = db.prepare("SELECT COUNT(*) as count FROM questions WHERE status = 'pending_review'").get().count;
   const verified = db.prepare("SELECT COUNT(*) as count FROM questions WHERE status = 'verified'").get().count;

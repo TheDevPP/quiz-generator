@@ -126,8 +126,17 @@ function renderQuestion(q) {
     const btn = document.createElement("button");
     btn.className = "answer-btn";
     btn.dataset.answer = opt.label;
-    btn.innerHTML =
-      `<span class="label">${opt.label}</span><span class="text">${opt.text}</span>`;
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "label";
+    labelSpan.textContent = opt.label;
+
+    const textSpan = document.createElement("span");
+    textSpan.className = "text";
+    textSpan.textContent = opt.text;
+
+    btn.appendChild(labelSpan);
+    btn.appendChild(textSpan);
     btn.addEventListener("click", () => handleAnswer(opt.label));
     els.answers.appendChild(btn);
   }
