@@ -1,5 +1,5 @@
 #!/bin/bash
-# Seed and approve production questions on Render
+# Seed production questions on Render (as pending_review for doctor approval)
 # Usage: bash scripts/seed-production.sh
 
 BASE="https://quiz-generator-rugz.onrender.com"
@@ -23,7 +23,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "18-20 years",
         "correct_answer": "B",
         "explanation": "Puberty in girls typically begins between ages 10-14, though starting as early as 8 is considered normal. During this time, the body goes through many changes including growth in height and development of breasts.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-002",
@@ -36,7 +36,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "A",
         "explanation": "Emotional ups and downs are a normal part of adolescence due to hormonal changes and new life experiences. However, if sadness lasts more than two weeks or affects daily life, it is important to talk to a trusted adult or health professional.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-003",
@@ -49,7 +49,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "11-12 hours",
         "correct_answer": "C",
         "explanation": "Teenagers need 8-10 hours of sleep per night because their bodies and brains are still growing and developing. Good sleep helps with concentration, mood, and physical health.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-004",
@@ -62,7 +62,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Suggest they search for a diagnosis online",
         "correct_answer": "B",
         "explanation": "Persistent tiredness and daily headaches lasting two weeks are signs that something may need medical attention. Encouraging a friend to see a doctor and offering to go with them is the kindest and most helpful response.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-005",
@@ -75,7 +75,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "B",
         "explanation": "STIs are transmitted through direct contact with infected bodily fluids — not through sharing food, drinks, or casual contact. Understanding how STIs are and are not transmitted helps reduce unnecessary fear and stigma.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-006",
@@ -88,7 +88,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "To find out who gave it to you",
         "correct_answer": "B",
         "explanation": "Most STIs are treatable, and many are completely curable when caught early. Seeing a doctor quickly prevents complications and protects your health and the health of others.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-007",
@@ -101,7 +101,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "None of the above",
         "correct_answer": "C",
         "explanation": "Both rapid growth spurts and feeling self-conscious about body changes are completely normal during puberty. Everyone goes through these changes at their own pace, and it is okay to feel a mix of emotions about it.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-008",
@@ -114,7 +114,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "A",
         "explanation": "Teenagers genuinely need more sleep than adults — around 8 to 10 hours per night. This is because the teenage brain is still developing, and sleep plays a key role in growth, learning, and emotional regulation.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-009",
@@ -127,7 +127,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Post about it on social media so others can help",
         "correct_answer": "C",
         "explanation": "Withdrawal, irritability, and loss of interest can be signs of depression or other emotional difficulties. Expressing concern kindly and encouraging them to talk to someone they trust is a supportive and helpful response.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-010",
@@ -140,7 +140,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Stop being friends with anyone who pressures you",
         "correct_answer": "C",
         "explanation": "Suggesting an alternative activity is a confident and constructive way to handle peer pressure. It shows you have boundaries while still being open to spending time with friends.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-011",
@@ -153,7 +153,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "A",
         "explanation": "Research shows that excessive screen time — especially on social media — is linked to higher rates of anxiety and depression in teenagers. Setting healthy limits on phone use can help protect your mental well-being.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-012",
@@ -166,7 +166,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Tell everyone at school so they can help",
         "correct_answer": "B",
         "explanation": "Skipping meals is not a safe or effective way to manage weight and can lead to serious health problems. Encouraging your friend to speak with a health professional and focusing on feeling healthy rather than looking a certain way is the most caring approach.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-013",
@@ -179,7 +179,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Ignoring the problem until it goes away",
         "correct_answer": "B",
         "explanation": "Talking about what is bothering you and staying active through exercise or hobbies are proven ways to reduce stress. Keeping problems bottled up or ignoring them usually makes stress worse over time.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-014",
@@ -192,7 +192,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "B",
         "explanation": "Boys experience significant emotional changes during puberty, including mood swings, increased sensitivity, and new feelings. Hormonal changes affect everyone — not just girls — and all of these reactions are completely normal.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-015",
@@ -205,7 +205,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "12 or more glasses",
         "correct_answer": "C",
         "explanation": "Most teenagers should aim for about 6 to 8 glasses of water a day. Staying hydrated helps your body function properly, supports concentration, and keeps your skin and organs healthy.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-016",
@@ -218,7 +218,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "A",
         "explanation": "Handwashing with soap and water removes germs that can cause infections. It is one of the simplest and most effective ways to protect yourself and others from illness, especially before eating and after using the bathroom.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-017",
@@ -231,7 +231,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Because your friends will miss you",
         "correct_answer": "A",
         "explanation": "Staying home when you are sick helps prevent spreading germs to classmates and teachers. Rest also gives your body the energy it needs to fight the infection and recover more quickly.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-018",
@@ -244,7 +244,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Fried noodles with extra sauce",
         "correct_answer": "B",
         "explanation": "Fresh fruit and nuts provide natural vitamins, minerals, and healthy fats that fuel your body and brain. Processed snacks are often high in sugar and salt, which can cause energy crashes and do not support good health.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-019",
@@ -257,7 +257,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "B",
         "explanation": "There is no scientific evidence that cracking your knuckles causes arthritis. The popping sound is just gas bubbles in the joint fluid. While it may not be the best habit, it does not damage your joints in the long run.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-020",
@@ -270,7 +270,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Ignore it and keep cooking",
         "correct_answer": "B",
         "explanation": "Rinsing a wound under clean running water helps remove dirt and bacteria. Applying gentle pressure with a clean cloth stops the bleeding, and then you can cover it with a bandage to keep it protected.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-021",
@@ -283,7 +283,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Once a week",
         "correct_answer": "B",
         "explanation": "Brushing your teeth twice a day — once in the morning and once before bed — removes plaque and prevents cavities and gum disease. Using fluoride toothpaste and flossing daily adds extra protection for your teeth and gums.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-022",
@@ -296,7 +296,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "A",
         "explanation": "Vaccines help your immune system fight off serious diseases. When enough people are vaccinated, it creates community protection that helps keep people who cannot get vaccinated — like those with certain health conditions — safe as well.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-023",
@@ -309,7 +309,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Only saying yes once so it applies to everything in the future",
         "correct_answer": "B",
         "explanation": "Consent means giving clear, enthusiastic agreement without any pressure, manipulation, or coercion. It must be given freely every time, and anyone can change their mind at any point — that is always okay.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-024",
@@ -322,7 +322,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "A",
         "explanation": "Condoms are one of the most effective tools for reducing the risk of STIs when used correctly and consistently. They create a barrier that prevents the exchange of bodily fluids where many infections are transmitted.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-025",
@@ -335,7 +335,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Post about it on social media to get advice",
         "correct_answer": "B",
         "explanation": "A healthy relationship is built on respect and understanding. You always have the right to say no, and anyone who truly cares about you will respect your boundaries without pressuring you.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-026",
@@ -348,7 +348,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "It only happens during childhood",
         "correct_answer": "C",
         "explanation": "Puberty is a natural process that happens to all people, involving changes to the body and emotions. These changes are driven by hormones and occur at different times and paces for everyone.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-027",
@@ -361,7 +361,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "B",
         "explanation": "Doctors and health professionals are trained to answer questions about your body without judgment. Asking questions is a sign of maturity and helps you take charge of your own health.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-028",
@@ -374,7 +374,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Stop being friends with them for spreading misinformation",
         "correct_answer": "B",
         "explanation": "It is important to get health information from reliable sources like doctors, health workers, or trusted health organizations. Checking facts together helps both of you learn the truth and avoid unnecessary fear or stigma.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-029",
@@ -387,7 +387,7 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "Wait until you are an adult to learn anything about it",
         "correct_answer": "B",
         "explanation": "Being informed about your body and reproductive health helps you make safe and confident choices. Learning from trusted sources and asking questions is the best way to stay healthy and empowered.",
-        "status": "verified"
+        "status": "pending_review"
       },
       {
         "id": "prod-030",
@@ -400,30 +400,16 @@ RESPONSE=$(curl -s -X POST "$BASE/api/questions/bulk" \
         "option_d": "",
         "correct_answer": "B",
         "explanation": "Puberty starts at different ages for different people — some begin as early as 8 and others as late as 14. There is a wide range of what is normal, so there is no need to compare yourself to others.",
-        "status": "verified"
+        "status": "pending_review"
       }
     ]
   }')
 
 echo "Seed response: $RESPONSE"
-
-# Extract IDs and approve all
 echo ""
-echo "Approving all questions..."
-
-# Extract real IDs from seed response and approve them
-IDS=$(echo $RESPONSE | grep -o '"ids":\["[^]]*\]' | grep -o '"[a-f0-9-]\{36\}"' | tr -d '"')
-
-for ID in $IDS; do
-  echo "Approving $ID..."
-  curl -s -X PATCH "$BASE/api/questions/$ID/review" \
-    -H "X-Admin-Password: $PASS" \
-    -H "Content-Type: application/json" \
-    -d '{"action":"approve"}'
-  echo ""
-done
-
+echo "Done. Questions seeded as pending_review."
+echo "Use the admin UI at $BASE/admin to review and approve."
 echo ""
-echo "Done. Checking stats..."
+echo "Checking stats..."
 curl -s -H "X-Admin-Password: $PASS" "$BASE/api/stats"
 echo ""

@@ -3,11 +3,11 @@
 
 A health education quiz platform for teenagers and youth in Myanmar, focused on adolescent health, general health, and sexual and reproductive health (SRH).
 
-Questions are generated from verified medical reference handbooks using Claude API, reviewed and approved by a volunteer doctor before going live. Three question types keep learning engaging: multiple choice, true/false myth-busting, and real-life scenario questions.
+Questions are generated from verified medical reference handbooks using Claude API. Three question types keep learning engaging: multiple choice, true/false myth-busting, and real-life scenario questions.
 
-**We don't collect any information about you. Ever.**
+**We don't store your answers or track who you are. Your quiz activity stays private.**
 
-No account. No sign-up. No tracking. Just open it and learn.
+No account. No sign-up. Just open it and learn.
 
 ---
 
