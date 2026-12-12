@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Doctor Review Queue</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #667eea;
+      margin-bottom: 16px;
+    }
+
+    .auth-form {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .auth-form input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .auth-form button {
+      padding: 12px 24px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .auth-form button:hover {
+      background: #5568d3;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      padding: 8px 16px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .stat strong {
+      color: #667eea;
+    }
+
+    .filters {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .questions-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 16px;
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #667eea;
+      color: white;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option {
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option.correct {
+      border-color: #4caf50;
+      background: #f1f8f4;
+    }
+
+    .option-label {
+      font-weight: 600;
+      min-width: 24px;
+    }
+
+    .option.correct .option-label {
+      color: #4caf50;
+    }
+
+    .explanation {
+      padding: 12px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .explanation strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #667eea;
+    }
+
+    .source-chunk {
+      margin-bottom: 16px;
+    }
+
+    .source-chunk summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 8px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      user-select: none;
+    }
+
+    .source-chunk summary:hover {
+      background: #e0e0e0;
+    }
+
+    .source-text {
+      margin-top: 8px;
+      padding: 12px;
+      background: #fafafa;
+      border-left: 3px solid #667eea;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-approve {
+      background: #4caf50;
+      color: white;
+    }
+
+    .btn-approve:hover {
+      background: #45a049;
+    }
+
+    .btn-edit {
+      background: #2196f3;
+      color: white;
+    }
+
+    .btn-edit:hover {
+      background: #0b7dda;
+    }
+
+    .btn-reject {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-reject:hover {
+      background: #da190b;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #667eea;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-cancel {
+      background: #9e9e9e;
+      color: white;
+    }
+
+    .btn-cancel:hover {
+      background: #757575;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 2000;
+      display: none;
+      max-width: 400px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.success {
+      border-left: 4px solid #4caf50;
+    }
+
+    .toast.error {
+      border-left: 4px solid #f44336;
+    }
+
+    .empty-state {
+      background: white;
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      color: #666;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 48px;
+      color: white;
+      font-size: 18px;
+    }
+
+    .error-message {
+      background: #ffebee;
+      color: #c62828;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+
+      .header {
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+
+      .modal-content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Doctor Review Queue</h1>
+      <div id="authSection">
+        <div class="auth-form">
+          <input type="password" id="passwordInput" placeholder="Enter admin password" autocomplete="current-password">
+          <button id="loginBtn">Login</button>
+        </div>
+        <div id="authError" class="error-message hidden"></div>
+      </div>
+      <div id="statsSection" class="hidden">
+        <div class="stats">
+          <div class="stat">Pending: <strong id="statPending">0</strong></div>
+          <div class="stat">Approved: <strong id="statVerified">0</strong></div>
+          <div class="stat">Rejected: <strong id="statRejected">0</strong></div>
+          <div class="stat">Total: <strong id="statTotal">0</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainContent" class="hidden">
+      <div class="filters">
+        <button class="filter-btn active" data-status="pending_review">Pending</button>
+        <button class="filter-btn" data-status="verified">Approved</button>
+        <button class="filter-btn" data-status="rejected">Rejected</button>
+        <button class="filter-btn" data-status="">All</button>
+      </div>
+
+      <div id="questionsList" class="questions-list"></div>
+    </div>
+
+    <div id="loadingSection" class="loading hidden">Loading...</div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Edit Question</div>
+      <form id="editForm">
+        <div class="form-group">
+          <label for="editCategory">Category</label>
+          <select id="editCategory" required>
+            <option value="Adolescent Health">Adolescent Health</option>
+            <option value="General Health">General Health</option>
+            <option value="Sexual and Reproductive Health">Sexual and Reproductive Health</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editQuestion">Question</label>
+          <textarea id="editQuestion" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editOptionA">Option A</label>
+          <input type="text" id="editOptionA" required>
+        </div>
+        <div class="form-group">
+          <label for="editOptionB">Option B</label>
+          <input type="text" id="editOptionB" required>
+        </div>
+        <div class="form-group">
+          <label for="editOptionC">Option C</label>
+          <input type="text" id="editOptionC" required>
+        </div>
+        <div class="form-group">
+          <label for="editOptionD">Option D</label>
+          <input type="text" id="editOptionD" required>
+        </div>
+        <div class="form-group">
+          <label for="editCorrect">Correct Answer</label>
+          <select id="editCorrect" required>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editExplanation">Explanation</label>
+          <textarea id="editExplanation" required></textarea>
+        </div>
+        <div id="editError" class="error-message hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" id="cancelEdit">Cancel</button>
+          <button type="submit" class="btn btn-approve">Save & Approve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div id="rejectModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Reject Question</div>
+      <form id="rejectForm">
+        <div class="form-group">
+          <label for="rejectReason">Rejection Reason</label>
+          <textarea id="rejectReason" placeholder="Explain why this question is being rejected..." required></textarea>
+        </div>
+        <div id="rejectError" class="error-message hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" id="cancelReject">Cancel</button>
+          <button type="submit" class="btn btn-reject">Confirm Reject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_BASE = '/api';
+    let currentPassword = sessionStorage.getItem('adminPassword') || '';
+    let currentStatus = 'pending_review';
+    let currentQuestionId = null;
+
+    // DOM elements
+    const authSection = document.getElementById('authSection');
+    const statsSection = document.getElementById('statsSection');
+    const mainContent = document.getElementById('mainContent');
+    const loadingSection = document.getElementById('loadingSection');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const authError = document.getElementById('authError');
+    const questionsList = document.getElementById('questionsList');
+    const editModal = document.getElementById('editModal');
+    const rejectModal = document.getElementById('rejectModal');
+    const editForm = document.getElementById('editForm');
+    const rejectForm = document.getElementById('rejectForm');
+    const toast = document.getElementById('toast');
+
+    // Initialize
+    if (currentPassword) {
+      loadQuestions();
+    }
+
+    // Login
+    loginBtn.addEventListener('click', () => {
+      const password = passwordInput.value.trim();
+      if (!password) {
+        showError(authError, 'Please enter a password');
+        return;
+      }
+      currentPassword = password;
+      sessionStorage.setItem('adminPassword', password);
+      loadQuestions();
+    });
+
+    passwordInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        loginBtn.click();
+      }
+    });
+
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStatus = btn.dataset.status;
+        loadQuestions();
+      });
+    });
+
+    // Load questions
+    async function loadQuestions() {
+      showLoading();
+      hideError(authError);
+
+      try {
+        const url = currentStatus
+          ? `${API_BASE}/questions?status=${currentStatus}`
+          : `${API_BASE}/questions`;
+
+        const response = await fetch(url, {
+          headers: { 'X-Admin-Password': currentPassword }
+        });
+
+        if (response.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to load questions');
+        }
+
+        const questions = await response.json();
+        await loadStats();
+        renderQuestions(questions);
+        showMainContent();
+      } catch (err) {
+        showError(authError, err.message);
+        hideLoading();
+      }
+    }
+
+    // Load stats
+    async function loadStats() {
+      try {
+        const response = await fetch(`${API_BASE}/stats`, {
+          headers: { 'X-Admin-Password': currentPassword }
+        });
+
+        if (!response.ok) return;
+
+        const stats = await response.json();
+        document.getElementById('statPending').textContent = stats.pending;
+        document.getElementById('statVerified').textContent = stats.verified;
+        document.getElementById('statRejected').textContent = stats.rejected;
+        document.getElementById('statTotal').textContent = stats.total;
+        statsSection.classList.remove('hidden');
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+    }
+
+    // Render questions
+    function renderQuestions(questions) {
+      questionsList.innerHTML = '';
+
+      if (questions.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'No questions found';
+        questionsList.appendChild(empty);
+        return;
+      }
+
+      questions.forEach(q => {
+        const card = createQuestionCard(q);
+        questionsList.appendChild(card);
+      });
+    }
+
+    // Create question card
+    function createQuestionCard(q) {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.dataset.id = q.id;
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'question-header';
+
+      const badge = document.createElement('span');
+      badge.className = 'category-badge';
+      badge.textContent = q.category;
+
+      header.appendChild(badge);
+      card.appendChild(header);
+
+      // Question text
+      const questionText = document.createElement('div');
+      questionText.className = 'question-text';
+      questionText.textContent = q.question_text;
+      card.appendChild(questionText);
+
+      // Options
+      const options = document.createElement('div');
+      options.className = 'options';
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const option = document.createElement('div');
+        option.className = 'option';
+        if (letter === q.correct_answer) {
+          option.classList.add('correct');
+        }
+
+        const label = document.createElement('span');
+        label.className = 'option-label';
+        label.textContent = letter + ':';
+
+        const text = document.createElement('span');
+        text.textContent = q[`option_${letter.toLowerCase()}`];
+
+        option.appendChild(label);
+        option.appendChild(text);
+        options.appendChild(option);
+      });
+
+      card.appendChild(options);
+
+      // Explanation
+      const explanation = document.createElement('div');
+      explanation.className = 'explanation';
+
+      const explLabel = document.createElement('strong');
+      explLabel.textContent = 'Explanation:';
+
+      const explText = document.createElement('div');
+      explText.textContent = q.explanation;
+
+      explanation.appendChild(explLabel);
+      explanation.appendChild(explText);
+      card.appendChild(explanation);
+
+      // Source chunk
+      if (q.source_chunk) {
+        const details = document.createElement('details');
+        details.className = 'source-chunk';
+
+        const summary = document.createElement('summary');
+        summary.textContent = 'Source Chunk';
+
+        const sourceText = document.createElement('div');
+        sourceText.className = 'source-text';
+        sourceText.textContent = q.source_chunk;
+
+        details.appendChild(summary);
+        details.appendChild(sourceText);
+        card.appendChild(details);
+      }
+
+      // Actions (only for pending questions)
+      if (q.status === 'pending_review') {
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const approveBtn = document.createElement('button');
+        approveBtn.className = 'btn btn-approve';
+        approveBtn.textContent = 'Approve';
+        approveBtn.onclick = () => approveQuestion(q.id);
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-edit';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => openEditModal(q);
+
+        const rejectBtn = document.createElement('button');
+        rejectBtn.className = 'btn btn-reject';
+        rejectBtn.textContent = 'Reject';
+        rejectBtn.onclick = () => openRejectModal(q.id);
+
+        actions.appendChild(approveBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(rejectBtn);
+        card.appendChild(actions);
+      }
+
+      return card;
+    }
+
+    // Approve question
+    async function approveQuestion(id) {
+      try {
+        const response = await fetch(`${API_BASE}/questions/${id}/review`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Password': currentPassword
+          },
+          body: JSON.stringify({ action: 'approve' })
+        });
+
+        if (response.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to approve question');
+        }
+
+        removeQuestionCard(id);
+        showToast('Question approved successfully', 'success');
+        await loadStats();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // Open edit modal
+    function openEditModal(q) {
+      currentQuestionId = q.id;
+      document.getElementById('editCategory').value = q.category;
+      document.getElementById('editQuestion').value = q.question_text;
+      document.getElementById('editOptionA').value = q.option_a;
+      document.getElementById('editOptionB').value = q.option_b;
+      document.getElementById('editOptionC').value = q.option_c;
+      document.getElementById('editOptionD').value = q.option_d;
+      document.getElementById('editCorrect').value = q.correct_answer;
+      document.getElementById('editExplanation').value = q.explanation;
+      hideError(document.getElementById('editError'));
+      editModal.classList.add('show');
+    }
+
+    // Close edit modal
+    document.getElementById('cancelEdit').addEventListener('click', () => {
+      editModal.classList.remove('show');
+      currentQuestionId = null;
+    });
+
+    // Submit edit
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError(document.getElementById('editError'));
+
+      const edits = {
+        category: document.getElementById('editCategory').value,
+        question_text: document.getElementById('editQuestion').value,
+        option_a: document.getElementById('editOptionA').value,
+        option_b: document.getElementById('editOptionB').value,
+        option_c: document.getElementById('editOptionC').value,
+        option_d: document.getElementById('editOptionD').value,
+        correct_answer: document.getElementById('editCorrect').value,
+        explanation: document.getElementById('editExplanation').value
+      };
+
+      try {
+        const response = await fetch(`${API_BASE}/questions/${currentQuestionId}/review`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Password': currentPassword
+          },
+          body: JSON.stringify({ action: 'edit', edits })
+        });
+
+        if (response.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to edit question');
+        }
+
+        removeQuestionCard(currentQuestionId);
+        editModal.classList.remove('show');
+        currentQuestionId = null;
+        showToast('Question edited and approved successfully', 'success');
+        await loadStats();
+      } catch (err) {
+        showError(document.getElementById('editError'), err.message);
+      }
+    });
+
+    // Open reject modal
+    function openRejectModal(id) {
+      currentQuestionId = id;
+      document.getElementById('rejectReason').value = '';
+      hideError(document.getElementById('rejectError'));
+      rejectModal.classList.add('show');
+    }
+
+    // Close reject modal
+    document.getElementById('cancelReject').addEventListener('click', () => {
+      rejectModal.classList.remove('show');
+      currentQuestionId = null;
+    });
+
+    // Submit reject
+    rejectForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError(document.getElementById('rejectError'));
+
+      const rejectionReason = document.getElementById('rejectReason').value.trim();
+
+      try {
+        const response = await fetch(`${API_BASE}/questions/${currentQuestionId}/review`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Password': currentPassword
+          },
+          body: JSON.stringify({ action: 'reject', rejection_reason: rejectionReason })
+        });
+
+        if (response.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to reject question');
+        }
+
+        removeQuestionCard(currentQuestionId);
+        rejectModal.classList.remove('show');
+        currentQuestionId = null;
+        showToast('Question rejected', 'success');
+        await loadStats();
+      } catch (err) {
+        showError(document.getElementById('rejectError'), err.message);
+      }
+    });
+
+    // Helper functions
+    function removeQuestionCard(id) {
+      const card = document.querySelector(`[data-id="${id}"]`);
+      if (card) {
+        card.remove();
+      }
+      // If no questions left, show empty state
+      if (questionsList.children.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'No questions found';
+        questionsList.appendChild(empty);
+      }
+    }
+
+    function showError(element, message) {
+      element.textContent = message;
+      element.classList.remove('hidden');
+    }
+
+    function hideError(element) {
+      element.classList.add('hidden');
+      element.textContent = '';
+    }
+
+    function showToast(message, type) {
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function showLoading() {
+      loadingSection.classList.remove('hidden');
+      mainContent.classList.add('hidden');
+    }
+
+    function hideLoading() {
+      loadingSection.classList.add('hidden');
+    }
+
+    function showMainContent() {
+      hideLoading();
+      authSection.classList.add('hidden');
+      mainContent.classList.remove('hidden');
+    }
+
+    function handleUnauthorized() {
+      currentPassword = '';
+      sessionStorage.removeItem('adminPassword');
+      authSection.classList.remove('hidden');
+      mainContent.classList.add('hidden');
+      statsSection.classList.add('hidden');
+      hideLoading();
+      showError(authError, 'Invalid password. Please try again.');
+      passwordInput.value = '';
+      passwordInput.focus();
+    }
+  </script>
+</body>
+</html>
