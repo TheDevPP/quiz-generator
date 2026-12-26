@@ -136,6 +136,7 @@ CLOUDFLARE_R2_BUCKET_NAME=your_bucket_name
 CLOUDFLARE_R2_ENDPOINT=https://your_account_id.r2.cloudflarestorage.com
 ANTHROPIC_API_KEY=your_anthropic_api_key
 ADMIN_PASSWORD=your_admin_password
+DB_PATH=data/quiz.db
 ```
 
 ### Run
@@ -157,6 +158,41 @@ node mcp/server.js
 ```
 
 The `.mcp.json` file at the project root configures Claude Code to use this server automatically.
+
+### Database Backup and Restore
+
+The SQLite database automatically backs up to Cloudflare R2 after any write operation. This makes the database persistent even on ephemeral disk systems like Render's free tier.
+
+**Backup strategy:**
+- `backups/latest.db` — Always the most current backup (overwritten on each backup)
+- `backups/daily/YYYY-MM-DD.db` — One snapshot per day, kept for 14 days
+
+**Automatic restore on startup:**
+
+If the database file doesn't exist when the server starts, it automatically restores from `backups/latest.db`. If R2 is unreachable or returns an error, the server exits with an error code — it never starts with an empty database when a backup should exist.
+
+**Manual restore:**
+
+```bash
+node scripts/restore-db.js
+```
+
+**To test restore locally:**
+
+```bash
+# Delete the database
+rm data/quiz.db
+
+# Restart the server — it will restore from R2
+node server/index.js
+```
+
+The backup system protects against:
+- Render container restarts (ephemeral disk)
+- Accidental database deletion
+- Deploy-related data loss
+
+**Cost:** Free (stays within Cloudflare R2's free tier)
 
 ---
 

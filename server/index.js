@@ -17,8 +17,9 @@ import multer from "multer";
 import { Readable } from "stream";
 import Anthropic from "@anthropic-ai/sdk";
 import { extractText, chunkText } from "../mcp/server.js";
-import { readFileSync } from "fs";
+import { readFileSync, existsSync, mkdirSync } from "fs";
 import rateLimit from "express-rate-limit";
+import { restoreFromR2, scheduleBackup, flushPendingBackup } from "./db-backup.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -36,17 +37,40 @@ const R2 = new S3Client({
 
 const BUCKET = process.env.CLOUDFLARE_R2_BUCKET_NAME;
 
-// --- SQLite Database ---
+// --- Initialize Database (async startup) ---
 
-const DB_PATH = join(__dirname, "..", "data", "quiz.db");
+async function initializeDatabase() {
+  const DB_PATH = process.env.DB_PATH || join(__dirname, "..", "data", "quiz.db");
 
-// Ensure data directory exists
-import { mkdirSync } from "fs";
-mkdirSync(dirname(DB_PATH), { recursive: true });
+  // If DB doesn't exist, try to restore from R2
+  if (!existsSync(DB_PATH)) {
+    console.log("[Startup] Database file not found, attempting restore from R2...");
+    try {
+      const restoreResult = await restoreFromR2(DB_PATH, R2, BUCKET);
+      if (restoreResult.restored) {
+        console.log("[Startup] ✅ Database restored successfully");
+      } else if (restoreResult.reason === "no_backup") {
+        console.log("[Startup] No backup found in R2, starting with fresh database");
+      }
+    } catch (err) {
+      console.error("[Startup] ❌ FATAL: Failed to restore database from R2");
+      console.error(`[Startup] Error: ${err.message}`);
+      console.error("[Startup] Cannot start without database. Exiting.");
+      process.exit(1);
+    }
+  }
 
-const db = new Database(DB_PATH);
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
+  // Ensure data directory exists
+  mkdirSync(dirname(DB_PATH), { recursive: true });
+
+  const db = new Database(DB_PATH);
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+
+  return { db, DB_PATH };
+}
+
+const { db, DB_PATH } = await initializeDatabase();
 
 // Create tables
 db.exec(`
@@ -237,6 +261,9 @@ app.post("/api/documents/upload", adminAuthLimit, adminAuth, adminGeneralLimit, 
       "INSERT INTO documents (id, filename, r2_key, file_type) VALUES (?, ?, ?, ?)"
     ).run(id, req.file.originalname, r2Key, ext.replace(".", ""));
 
+    // Schedule backup after write
+    scheduleBackup(db, R2, BUCKET);
+
     res.status(201).json({ id, filename: req.file.originalname, r2_key: r2Key });
   } catch (err) {
     res.status(500).json({ error: `Upload failed: ${err.message}` });
@@ -389,6 +416,9 @@ app.post("/api/documents/:id/generate", adminAuthLimit, adminAuth, adminGeneralL
     }
   }
 
+  // Schedule backup after write
+  scheduleBackup(db, R2, BUCKET);
+
   res.status(201).json(summary);
 });
 
@@ -512,6 +542,9 @@ app.post("/api/questions", adminAuthLimit, adminAuth, adminGeneralLimit, (req, r
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(id, category, question_text, correct_answer, explanation, option_a, option_b, option_c, option_d, question_type || null, source_chunk || null, source_doc_id || null);
 
+  // Schedule backup after write
+  scheduleBackup(db, R2, BUCKET);
+
   res.status(201).json({ id, status: "pending_review" });
 });
 
@@ -552,6 +585,10 @@ app.post("/api/questions/bulk", adminAuthLimit, adminAuth, adminGeneralLimit, (r
 
   try {
     const ids = insertMany(questions);
+
+    // Schedule backup after write
+    scheduleBackup(db, R2, BUCKET);
+
     res.status(201).json({ created: ids.length, ids });
   } catch (err) {
     res.status(500).json({ error: `Bulk insert failed: ${err.message}` });
@@ -576,6 +613,10 @@ app.patch("/api/questions/:id/review", adminAuthLimit, adminAuth, adminGeneralLi
 
   if (action === "approve") {
     db.prepare("UPDATE questions SET status = 'verified', reviewed_at = datetime('now') WHERE id = ?").run(req.params.id);
+
+    // Schedule backup after write
+    scheduleBackup(db, R2, BUCKET);
+
     res.json({ id: req.params.id, status: "verified" });
   } else if (action === "reject") {
     if (!rejection_reason) {
@@ -584,6 +625,10 @@ app.patch("/api/questions/:id/review", adminAuthLimit, adminAuth, adminGeneralLi
     db.prepare(
       "UPDATE questions SET status = 'rejected', rejection_reason = ?, reviewed_at = datetime('now') WHERE id = ?"
     ).run(rejection_reason, req.params.id);
+
+    // Schedule backup after write
+    scheduleBackup(db, R2, BUCKET);
+
     res.json({ id: req.params.id, status: "rejected" });
   } else if (action === "edit") {
     if (!edits || typeof edits !== "object") {
@@ -620,6 +665,10 @@ app.patch("/api/questions/:id/review", adminAuthLimit, adminAuth, adminGeneralLi
     params.push(req.params.id);
 
     db.prepare(`UPDATE questions SET ${setClauses.join(", ")} WHERE id = ?`).run(...params);
+
+    // Schedule backup after write
+    scheduleBackup(db, R2, BUCKET);
+
     res.json({ id: req.params.id, status: "verified", edited: Object.keys(edits) });
   }
 });
@@ -678,11 +727,15 @@ app.listen(PORT, () => {
 });
 
 // Graceful shutdown
-process.on("SIGINT", () => {
+process.on("SIGINT", async () => {
+  console.log("\n[Shutdown] Received SIGINT, shutting down gracefully...");
+  await flushPendingBackup(db, R2, BUCKET);
   db.close();
   process.exit(0);
 });
-process.on("SIGTERM", () => {
+process.on("SIGTERM", async () => {
+  console.log("\n[Shutdown] Received SIGTERM, shutting down gracefully...");
+  await flushPendingBackup(db, R2, BUCKET);
   db.close();
   process.exit(0);
 });

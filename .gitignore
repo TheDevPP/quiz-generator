@@ -146,3 +146,7 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 handbook.pdf
+
+# Claude Code working notes
+PLAN.md
+IMPLEMENTATION.md
